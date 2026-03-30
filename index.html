@@ -1,3 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
 <head>
-  
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雅思口說 Part 2 練習器</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 { font-size: 24px; color: #2c3e50; }
+        #topic-box {
+            background-color: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            min-height: 80px;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        #timer {
+            font-size: 60px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        #status {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            height: 30px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #2980b9; }
+        #reset-btn { background-color: #95a5a6; }
+        #reset-btn:hover { background-color: #7f8c8d; }
+    </style>
 </head>
+<body>
+
+<div class="container">
+    <h1>雅思口說 Part 2 練習器</h1>
+    <div id="topic-box">點擊下方按鈕獲取題目！</div>
+    <div id="status">等待開始...</div>
+    <div id="timer">00:00</div>
+    <button id="start-btn" onclick="startPractice()">抽取題目並開始</button>
+    <button id="reset-btn" onclick="resetApp()">重置</button>
+</div>
+
+<script>
+    const topics = [
+        "Describe a beautiful place you have visited in your country.\nYou should say:\n- where it is\n- how you went there\n- what you did there\n- and explain why you think it is beautiful.",
+        "Describe a person who taught you something important.\nYou should say:\n- who this person is\n- what they taught you\n- how they taught it to you\n- and explain why it was important to you.",
+        "Describe a piece of good news you heard recently.\nYou should say:\n- what it was\n- when you heard it\n- who told you\n- and explain why you felt it was good news.",
+        "Describe an interesting hobby you would like to try in the future.\nYou should say:\n- what hobby it is\n- what equipment you need for it\n- how you will learn it\n- and explain why you are interested in it."
+    ];
+
+    let countdown;
+    let timeLeft;
+    let phase = 0; // 0: idle, 1: prep, 2: speaking
+
+    function updateDisplay() {
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        document.getElementById("timer").innerText = 
+            (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function startPractice() {
+        clearInterval(countdown);
+        // 隨機抽題
+        const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+        document.getElementById("topic-box").innerText = randomTopic;
+        
+        // 開始準備階段 (60秒)
+        phase = 1;
+        timeLeft = 60;
+        document.getElementById("status").innerText = "準備時間 (Preparation Time)";
+        document.getElementById("status").style.color = "#f39c12";
+        updateDisplay();
+
+        countdown = setInterval(function() {
+            timeLeft--;
+            updateDisplay();
+
+            if (timeLeft <= 0) {
+                if (phase === 1) {
+                    // 切換到作答階段 (120秒)
+                    phase = 2;
+                    timeLeft = 120;
+                    document.getElementById("status").innerText = "開始作答！ (Speaking Time)";
+                    document.getElementById("status").style.color = "#e74c3c";
+                    updateDisplay();
+                } else if (phase === 2) {
+                    // 練習結束
+                    clearInterval(countdown);
+                    document.getElementById("status").innerText = "時間到！ (Time's up!)";
+                    document.getElementById("status").style.color = "#333";
+                    phase = 0;
+                }
+            }
+        }, 1000);
+    }
+
+    function resetApp() {
+        clearInterval(countdown);
+        phase = 0;
+        timeLeft = 0;
+        updateDisplay();
+        document.getElementById("topic-box").innerText = "點擊下方按鈕獲取題目！";
+        document.getElementById("status").innerText = "等待開始...";
+        document.getElementById("status").style.color = "#27ae60";
+    }
+</script>
+
+</body>
+</html>
